@@ -67,13 +67,13 @@ ARG VCS_REF=unknown
 
 # 添加镜像标签
 LABEL org.opencontainers.image.title="PanSou" \
-      org.opencontainers.image.description="高性能网盘资源搜索API服务" \
-      org.opencontainers.image.version="${VERSION}" \
-      org.opencontainers.image.created="${BUILD_DATE}" \
-      org.opencontainers.image.revision="${VCS_REF}" \
-      org.opencontainers.image.url="https://github.com/fish2018/pansou" \
-      org.opencontainers.image.source="https://github.com/fish2018/pansou" \
-      maintainer="fish2018"
+    org.opencontainers.image.description="高性能网盘资源搜索API服务" \
+    org.opencontainers.image.version="${VERSION}" \
+    org.opencontainers.image.created="${BUILD_DATE}" \
+    org.opencontainers.image.revision="${VCS_REF}" \
+    org.opencontainers.image.url="https://github.com/fish2018/pansou" \
+    org.opencontainers.image.source="https://github.com/fish2018/pansou" \
+    maintainer="fish2018"
 
 # 运行应用
 CMD ["/app/pansou"]

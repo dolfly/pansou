@@ -1,4 +1,4 @@
-module pansou
+module github.com/dolfly/pansou
 
 go 1.23.0
 

@@ -3,8 +3,8 @@ package cache
 import (
 	"bytes"
 	"sync"
-	
-	"pansou/util/json"
+
+	"github.com/dolfly/pansou/util/json"
 )
 
 // 缓冲区对象池
@@ -19,13 +19,13 @@ func SerializeWithPool(v interface{}) ([]byte, error) {
 	buf := bufferPool.Get().(*bytes.Buffer)
 	buf.Reset()
 	defer bufferPool.Put(buf)
-	
+
 	// 使用sonic直接编码到缓冲区
 	encoder := json.API.NewEncoder(buf)
 	if err := encoder.Encode(v); err != nil {
 		return nil, err
 	}
-	
+
 	// 复制结果以避免池化对象被修改
 	result := make([]byte, buf.Len())
 	copy(result, buf.Bytes())
@@ -37,11 +37,11 @@ func DeserializeWithPool(data []byte, v interface{}) error {
 	buf := bufferPool.Get().(*bytes.Buffer)
 	buf.Reset()
 	defer bufferPool.Put(buf)
-	
+
 	// 写入数据到缓冲区
 	buf.Write(data)
-	
+
 	// 使用sonic从缓冲区解码
 	decoder := json.API.NewDecoder(buf)
 	return decoder.Decode(v)
-} 
+}

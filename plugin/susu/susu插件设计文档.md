@@ -26,12 +26,12 @@ SuSu 搜索插件是 PanSou 网盘搜索系统的一个重要组成部分，专�
 
 ### 1.3 主要特性
 
-- **异步搜索**：基于 BaseAsyncPlugin 实现异步搜索，支持"尽快响应，持续处理"的模式
-- **多级缓存**：实现了多层次的缓存系统，减少重复计算和网络请求
-- **并发处理**：采用 goroutine 和信号量控制，实现高效的并发搜索
-- **智能过滤**：在早期阶段就过滤掉不相关的结果，提高处理效率
-- **重试机制**：实现了指数退避的重试策略，提高请求成功率
-- **容错设计**：即使部分请求失败，仍能返回有用的结果
+-   **异步搜索**：基于 BaseAsyncPlugin 实现异步搜索，支持"尽快响应，持续处理"的模式
+-   **多级缓存**：实现了多层次的缓存系统，减少重复计算和网络请求
+-   **并发处理**：采用 goroutine 和信号量控制，实现高效的并发搜索
+-   **智能过滤**：在早期阶段就过滤掉不相关的结果，提高处理效率
+-   **重试机制**：实现了指数退避的重试策略，提高请求成功率
+-   **容错设计**：即使部分请求失败，仍能返回有用的结果
 
 ## 设计背景
 
@@ -173,11 +173,11 @@ type SusuAsyncPlugin struct {
 
 主要方法包括：
 
-- `Search(keyword string, ext map[string]interface{}) ([]model.SearchResult, error)`：对外提供的搜索接口
-- `doSearch(client *http.Client, keyword string, ext map[string]interface{}) ([]model.SearchResult, error)`：实际的搜索实现
-- `getLinks(client *http.Client, postID string) ([]model.Link, error)`：获取网盘链接
-- `getButtonDetail(client *http.Client, postID string, index int) (model.Link, error)`：获取按钮详情
-- `decodeJWTURL(jwtToken string) (string, error)`：解析JWT获取真实链接 
+-   `Search(keyword string, ext map[string]interface{}) ([]model.SearchResult, error)`：对外提供的搜索接口
+-   `doSearch(client *http.Client, keyword string, ext map[string]interface{}) ([]model.SearchResult, error)`：实际的搜索实现
+-   `getLinks(client *http.Client, postID string) ([]model.Link, error)`：获取网盘链接
+-   `getButtonDetail(client *http.Client, postID string, index int) (model.Link, error)`：获取按钮详情
+-   `decodeJWTURL(jwtToken string) (string, error)`：解析 JWT 获取真实链接
 
 ## 核心组件
 
@@ -192,16 +192,16 @@ type SusuAsyncPlugin struct {
 var (
     // 帖子ID缓存
     postIDCache = sync.Map{}
-    
+
     // 按钮列表缓存
     buttonListCache = sync.Map{}
-    
+
     // 按钮详情缓存
     buttonDetailCache = sync.Map{}
-    
+
     // JWT解析结果缓存
     jwtDecodeCache = sync.Map{}
-    
+
     // 链接类型判断缓存
     linkTypeCache = sync.Map{}
 )
@@ -209,11 +209,11 @@ var (
 
 每个缓存的作用：
 
-- **postIDCache**：缓存从 HTML 元素中提取的帖子 ID，避免重复提取
-- **buttonListCache**：缓存帖子的网盘按钮列表，减少 API 请求
-- **buttonDetailCache**：缓存按钮详情信息，减少 API 请求
-- **jwtDecodeCache**：缓存 JWT 解码结果，避免重复解码
-- **linkTypeCache**：缓存链接类型判断结果，避免重复判断
+-   **postIDCache**：缓存从 HTML 元素中提取的帖子 ID，避免重复提取
+-   **buttonListCache**：缓存帖子的网盘按钮列表，减少 API 请求
+-   **buttonDetailCache**：缓存按钮详情信息，减少 API 请求
+-   **jwtDecodeCache**：缓存 JWT 解码结果，避免重复解码
+-   **linkTypeCache**：缓存链接类型判断结果，避免重复判断
 
 #### 4.1.2 缓存管理
 
@@ -224,7 +224,7 @@ var (
 func startCacheCleaner() {
     ticker := time.NewTicker(1 * time.Hour)
     defer ticker.Stop()
-    
+
     for range ticker.C {
         // 清空所有缓存
         postIDCache = sync.Map{}
@@ -300,7 +300,7 @@ req.Header.Set("Referer", "https://susuifa.com/")
 func (p *SusuAsyncPlugin) doRequestWithRetry(client *http.Client, req *http.Request, maxRetries int) (*http.Response, error) {
     var resp *http.Response
     var err error
-    
+
     for i := 0; i <= maxRetries; i++ {
         // 如果不是第一次尝试，等待一段时间
         if i > 0 {
@@ -311,19 +311,19 @@ func (p *SusuAsyncPlugin) doRequestWithRetry(client *http.Client, req *http.Requ
             }
             time.Sleep(backoff)
         }
-        
+
         // 克隆请求，避免重用同一个请求对象
         reqClone := req.Clone(req.Context())
-        
+
         // 发送请求
         resp, err = client.Do(reqClone)
-        
+
         // 如果请求成功或者是不可重试的错误，则退出循环
         if err == nil || !isRetriableError(err) {
             break
         }
     }
-    
+
     return resp, err
 }
 ```
@@ -393,17 +393,17 @@ errorChan := make(chan error, 20)
 // 并发处理每个搜索结果项
 for i, s := range items {
     wg.Add(1)
-    
+
     go func(index int, s *goquery.Selection) {
         defer wg.Done()
-        
+
         // 获取信号量
         semaphore <- struct{}{}
         defer func() { <-semaphore }()
-        
+
         // 处理单个搜索结果
         // ...
-        
+
         resultChan <- result
     }(i, s)
 }
@@ -456,7 +456,7 @@ doc.Find(".post-list-item").Each(func(i int, s *goquery.Selection) {
     title := s.Find(".post-info h2 a").Text()
     title = strings.TrimSpace(title)
     lowerTitle := strings.ToLower(title)
-    
+
     // 检查每个关键词是否在标题中
     matched := true
     for _, kw := range keywords {
@@ -466,7 +466,7 @@ doc.Find(".post-list-item").Each(func(i int, s *goquery.Selection) {
             break
         }
     }
-    
+
     // 只添加匹配的帖子
     if matched {
         items = append(items, s)
@@ -520,19 +520,19 @@ func (p *SusuAsyncPlugin) decodeJWTURL(jwtToken string) (string, error) {
     if cachedURL, ok := jwtDecodeCache.Load(jwtToken); ok {
         return cachedURL.(string), nil
     }
-    
+
     // 分割JWT
     parts := strings.Split(jwtToken, ".")
     if len(parts) != 3 {
         return "", fmt.Errorf("无效的JWT格式")
     }
-    
+
     // 解码Payload
     payload, err := base64.RawURLEncoding.DecodeString(parts[1])
     if err != nil {
         return "", fmt.Errorf("解码Payload失败: %w", err)
     }
-    
+
     // 解析JSON
     var payloadData struct {
         Data struct {
@@ -542,23 +542,23 @@ func (p *SusuAsyncPlugin) decodeJWTURL(jwtToken string) (string, error) {
     if err := json.Unmarshal(payload, &payloadData); err != nil {
         return "", fmt.Errorf("解析Payload JSON失败: %w", err)
     }
-    
+
     // 缓存结果
     jwtDecodeCache.Store(jwtToken, payloadData.Data.URL)
-    
+
     return payloadData.Data.URL, nil
 }
 ```
 
 #### 5.1.3 算法复杂度
 
-- **时间复杂度**：O(n)，其中 n 是 JWT token 的长度
-- **空间复杂度**：O(n)，需要存储解码后的 payload
+-   **时间复杂度**：O(n)，其中 n 是 JWT token 的长度
+-   **空间复杂度**：O(n)，需要存储解码后的 payload
 
 #### 5.1.4 优化措施
 
-- 使用缓存存储已解析的结果，避免重复解析
-- 使用 RawURLEncoding 而不是 URLEncoding，避免额外的填充处理
+-   使用缓存存储已解析的结果，避免重复解析
+-   使用 RawURLEncoding 而不是 URLEncoding，避免额外的填充处理
 
 ### 5.2 链接类型判断算法
 
@@ -580,17 +580,17 @@ func (p *SusuAsyncPlugin) decodeJWTURL(jwtToken string) (string, error) {
 func (p *SusuAsyncPlugin) determineLinkType(url, name string) string {
     // 生成缓存键
     cacheKey := fmt.Sprintf("%s:%s", url, name)
-    
+
     // 检查缓存
     if cachedType, ok := linkTypeCache.Load(cacheKey); ok {
         return cachedType.(string)
     }
-    
+
     lowerURL := strings.ToLower(url)
     lowerName := strings.ToLower(name)
-    
+
     var linkType string
-    
+
     // 根据URL判断
     switch {
     case strings.Contains(lowerURL, "pan.baidu.com"):
@@ -612,24 +612,24 @@ func (p *SusuAsyncPlugin) determineLinkType(url, name string) string {
             linkType = "others"
         }
     }
-    
+
     // 缓存结果
     linkTypeCache.Store(cacheKey, linkType)
-    
+
     return linkType
 }
 ```
 
 #### 5.2.3 算法复杂度
 
-- **时间复杂度**：O(1)，使用 switch-case 和字符串包含判断，复杂度与输入长度无关
-- **空间复杂度**：O(1)，只需存储少量变量
+-   **时间复杂度**：O(1)，使用 switch-case 和字符串包含判断，复杂度与输入长度无关
+-   **空间复杂度**：O(1)，只需存储少量变量
 
 #### 5.2.4 优化措施
 
-- 使用缓存存储已判断的结果，避免重复判断
-- 先根据 URL 判断，再根据名称判断，符合大多数情况下的判断顺序
-- 使用 strings.Contains 而不是正则表达式，提高性能
+-   使用缓存存储已判断的结果，避免重复判断
+-   先根据 URL 判断，再根据名称判断，符合大多数情况下的判断顺序
+-   使用 strings.Contains 而不是正则表达式，提高性能
 
 ### 5.3 帖子 ID 提取算法
 
@@ -651,12 +651,12 @@ func (p *SusuAsyncPlugin) extractPostID(s *goquery.Selection) string {
     // 生成缓存键
     html, _ := s.Html()
     cacheKey := fmt.Sprintf("postid:%x", md5sum(html))
-    
+
     // 检查缓存
     if cachedID, ok := postIDCache.Load(cacheKey); ok {
         return cachedID.(string)
     }
-    
+
     // 方法1：从列表项ID属性提取
     itemID, exists := s.Attr("id")
     if exists && strings.HasPrefix(itemID, "item-") {
@@ -664,7 +664,7 @@ func (p *SusuAsyncPlugin) extractPostID(s *goquery.Selection) string {
         postIDCache.Store(cacheKey, postID)
         return postID
     }
-    
+
     // 方法2：从详情页链接提取
     href, exists := s.Find(".post-info h2 a").Attr("href")
     if exists {
@@ -676,21 +676,21 @@ func (p *SusuAsyncPlugin) extractPostID(s *goquery.Selection) string {
             return postID
         }
     }
-    
+
     return ""
 }
 ```
 
 #### 5.3.3 算法复杂度
 
-- **时间复杂度**：O(n)，其中 n 是 HTML 内容的长度
-- **空间复杂度**：O(n)，需要存储 HTML 内容和正则表达式匹配结果
+-   **时间复杂度**：O(n)，其中 n 是 HTML 内容的长度
+-   **空间复杂度**：O(n)，需要存储 HTML 内容和正则表达式匹配结果
 
 #### 5.3.4 优化措施
 
-- 使用缓存存储已提取的结果，避免重复提取
-- 使用简化版的 md5sum 函数生成缓存键，避免完整 HTML 内容的存储
-- 优先从 ID 属性提取，再从链接提取，符合大多数情况下的提取顺序
+-   使用缓存存储已提取的结果，避免重复提取
+-   使用简化版的 md5sum 函数生成缓存键，避免完整 HTML 内容的存储
+-   优先从 ID 属性提取，再从链接提取，符合大多数情况下的提取顺序
 
 ### 5.4 指数退避算法
 
@@ -717,13 +717,13 @@ time.Sleep(backoff)
 
 #### 5.4.3 算法复杂度
 
-- **时间复杂度**：O(1)，计算等待时间的复杂度与输入无关
-- **空间复杂度**：O(1)，只需存储少量变量
+-   **时间复杂度**：O(1)，计算等待时间的复杂度与输入无关
+-   **空间复杂度**：O(1)，只需存储少量变量
 
 #### 5.4.4 优化措施
 
-- 设置最大等待时间，避免等待时间过长
-- 使用位移操作（1<<uint(i-1)）代替幂运算，提高性能 
+-   设置最大等待时间，避免等待时间过长
+-   使用位移操作（1<<uint(i-1)）代替幂运算，提高性能
 
 ## 性能优化
 
@@ -742,13 +742,13 @@ time.Sleep(backoff)
 
 下表展示了各类缓存的预期效果：
 
-| 缓存类型 | 缓存命中率 | 性能提升 | 内存占用 |
-|---------|-----------|---------|---------|
-| 帖子ID缓存 | 高 | 中 | 低 |
-| 按钮列表缓存 | 中 | 高 | 中 |
-| 按钮详情缓存 | 中 | 高 | 中 |
-| JWT解析缓存 | 高 | 中 | 低 |
-| 链接类型缓存 | 高 | 低 | 低 |
+| 缓存类型     | 缓存命中率 | 性能提升 | 内存占用 |
+| ------------ | ---------- | -------- | -------- |
+| 帖子 ID 缓存 | 高         | 中       | 低       |
+| 按钮列表缓存 | 中         | 高       | 中       |
+| 按钮详情缓存 | 中         | 高       | 中       |
+| JWT 解析缓存 | 高         | 中       | 低       |
+| 链接类型缓存 | 高         | 低       | 低       |
 
 **表 6.1 缓存效果分析表**
 
@@ -756,11 +756,11 @@ time.Sleep(backoff)
 
 缓存键设计是缓存系统的重要部分，良好的缓存键设计可以提高缓存命中率，减少内存占用。
 
-- **postIDCache**：使用 HTML 内容的哈希值作为键，避免存储完整 HTML
-- **buttonListCache**：使用帖子 ID 作为键，简单直接
-- **buttonDetailCache**：使用 "帖子ID:按钮索引" 作为键，确保唯一性
-- **jwtDecodeCache**：使用完整 JWT token 作为键，确保准确性
-- **linkTypeCache**：使用 "URL:名称" 作为键，涵盖判断所需的全部信息
+-   **postIDCache**：使用 HTML 内容的哈希值作为键，避免存储完整 HTML
+-   **buttonListCache**：使用帖子 ID 作为键，简单直接
+-   **buttonDetailCache**：使用 "帖子 ID:按钮索引" 作为键，确保唯一性
+-   **jwtDecodeCache**：使用完整 JWT token 作为键，确保准确性
+-   **linkTypeCache**：使用 "URL:名称" 作为键，涵盖判断所需的全部信息
 
 ### 6.2 并发优化
 
@@ -910,12 +910,12 @@ func isRetriableError(err error) bool {
     if err == nil {
         return false
     }
-    
+
     // 判断是否是网络错误或超时错误
     if netErr, ok := err.(net.Error); ok {
         return netErr.Timeout() || netErr.Temporary()
     }
-    
+
     // 其他可能需要重试的错误类型
     errStr := err.Error()
     return strings.Contains(errStr, "connection refused") ||
@@ -978,7 +978,7 @@ wg.Wait()
 func startCacheCleaner() {
     ticker := time.NewTicker(1 * time.Hour)
     defer ticker.Stop()
-    
+
     for range ticker.C {
         // 清空所有缓存
         // ...
@@ -1071,11 +1071,11 @@ if exists {
 ```go
 func TestDecodeJWTURL(t *testing.T) {
     plugin := NewSusuAsyncPlugin()
-    
+
     // 测试用例1：正常的JWT token
     token1 := "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczpcL1wvc3VzdWlmYS5jb20iLCJpYXQiOjE3NTMxNzgyMTYsIm5iZiI6MTc1MzE3ODIxNiwiZXhwIjoxNzUzMTc4NTE2LCJkYXRhIjp7InVybCI6Imh0dHBzOlwvXC9jYWl5dW4uMTM5LmNvbVwvbVwvaT8yalFYbXNmc01mRHUzIiwidXNlcl9pZCI6MCwicG9zdF9pZCI6IjE4ODkyIiwiaW5kZXgiOiIwIiwiaSI6IjAifX0.x14hn2sCcNC4WMZ9UAG8a89ldA8eHZ2Qw-dJsWqefog"
     expectedURL1 := "https://caiyun.139.com/m/i?2jQXmsfsMfDu3"
-    
+
     url1, err1 := plugin.decodeJWTURL(token1)
     if err1 != nil {
         t.Errorf("解析正常JWT token失败: %v", err1)
@@ -1083,14 +1083,14 @@ func TestDecodeJWTURL(t *testing.T) {
     if url1 != expectedURL1 {
         t.Errorf("解析结果不匹配，期望: %s, 实际: %s", expectedURL1, url1)
     }
-    
+
     // 测试用例2：无效的JWT token
     token2 := "invalid-token"
     _, err2 := plugin.decodeJWTURL(token2)
     if err2 == nil {
         t.Error("解析无效JWT token应该返回错误，但没有")
     }
-    
+
     // 测试用例3：缓存命中
     url3, err3 := plugin.decodeJWTURL(token1)
     if err3 != nil {
@@ -1109,7 +1109,7 @@ func TestDecodeJWTURL(t *testing.T) {
 ```go
 func TestSearch(t *testing.T) {
     plugin := NewSusuAsyncPlugin()
-    
+
     // 测试用例1：正常搜索
     results1, err1 := plugin.Search("测试关键词", nil)
     if err1 != nil {
@@ -1118,13 +1118,13 @@ func TestSearch(t *testing.T) {
     if len(results1) == 0 {
         t.Error("正常搜索应该返回结果，但没有")
     }
-    
+
     // 测试用例2：空关键词
     _, err2 := plugin.Search("", nil)
     if err2 == nil {
         t.Error("空关键词搜索应该返回错误，但没有")
     }
-    
+
     // 测试用例3：特殊字符关键词
     results3, err3 := plugin.Search("测试!@#$%^&*()", nil)
     if err3 != nil {
@@ -1141,7 +1141,7 @@ func TestSearch(t *testing.T) {
 ```go
 func BenchmarkSearch(b *testing.B) {
     plugin := NewSusuAsyncPlugin()
-    
+
     b.ResetTimer()
     for i := 0; i < b.N; i++ {
         _, _ = plugin.Search("测试关键词", nil)
@@ -1167,18 +1167,18 @@ func BenchmarkSearch(b *testing.B) {
 
 #### 8.4.1 单元测试工具
 
-- **testing 包**：Go 标准库中的测试框架
-- **testify**：提供断言和 mock 功能的测试库
+-   **testing 包**：Go 标准库中的测试框架
+-   **testify**：提供断言和 mock 功能的测试库
 
 #### 8.4.2 集成测试工具
 
-- **httptest**：Go 标准库中的 HTTP 测试工具
-- **gock**：HTTP 请求 mock 工具
+-   **httptest**：Go 标准库中的 HTTP 测试工具
+-   **gock**：HTTP 请求 mock 工具
 
 #### 8.4.3 性能测试工具
 
-- **testing.B**：Go 标准库中的基准测试工具
-- **pprof**：Go 标准库中的性能分析工具 
+-   **testing.B**：Go 标准库中的基准测试工具
+-   **pprof**：Go 标准库中的性能分析工具
 
 ## 部署与集成
 
@@ -1199,18 +1199,18 @@ go build -o pansou main.go
 
 插件的配置项可以通过环境变量或配置文件设置，主要配置项包括：
 
-- **MaxRetries**：最大重试次数，默认为 2
-- **MaxConcurrency**：最大并发数，默认为 50
-- **CacheCleanInterval**：缓存清理间隔，默认为 1 小时
+-   **MaxRetries**：最大重试次数，默认为 2
+-   **MaxConcurrency**：最大并发数，默认为 50
+-   **CacheCleanInterval**：缓存清理间隔，默认为 1 小时
 
 #### 9.1.3 依赖管理
 
 插件依赖以下外部库：
 
-- **github.com/PuerkitoBio/goquery**：用于 HTML 解析
-- **pansou/model**：系统内部模型定义
-- **pansou/plugin**：插件系统基础库
-- **pansou/util/json**：JSON 处理工具
+-   **github.com/PuerkitoBio/goquery**：用于 HTML 解析
+-   **github.com/dolfly/pansou/model**：系统内部模型定义
+-   **github.com/dolfly/pansou/plugin**：插件系统基础库
+-   **github.com/dolfly/pansou/util/json**：JSON 处理工具
 
 这些依赖通过 Go 的模块系统管理，确保版本一致性。
 
@@ -1226,10 +1226,10 @@ SuSu 插件通过插件系统与 PanSou 系统集成，实现了松耦合的设�
 func init() {
     // 注册插件
     plugin.RegisterGlobalPlugin(NewSusuAsyncPlugin())
-    
+
     // 启动缓存清理
     go startCacheCleaner()
-    
+
     // 初始化随机数种子
     rand.Seed(time.Now().UnixNano())
 }
@@ -1284,20 +1284,20 @@ type SearchPlugin interface {
 
 插件使用系统的日志框架记录关键信息，包括：
 
-- **错误日志**：记录各种错误情况
-- **警告日志**：记录可能影响性能的情况
-- **信息日志**：记录关键操作和状态变化
-- **调试日志**：记录详细的调试信息
+-   **错误日志**：记录各种错误情况
+-   **警告日志**：记录可能影响性能的情况
+-   **信息日志**：记录关键操作和状态变化
+-   **调试日志**：记录详细的调试信息
 
 #### 9.3.2 性能监控
 
 可以通过以下指标监控插件的性能：
 
-- **响应时间**：插件的搜索响应时间
-- **成功率**：API 请求的成功率
-- **缓存命中率**：各类缓存的命中率
-- **内存占用**：插件的内存占用情况
-- **CPU 占用**：插件的 CPU 占用情况
+-   **响应时间**：插件的搜索响应时间
+-   **成功率**：API 请求的成功率
+-   **缓存命中率**：各类缓存的命中率
+-   **内存占用**：插件的内存占用情况
+-   **CPU 占用**：插件的 CPU 占用情况
 
 #### 9.3.3 故障排查
 

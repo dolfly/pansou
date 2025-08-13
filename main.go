@@ -15,35 +15,35 @@ import (
 
 	"golang.org/x/net/netutil"
 
-	"pansou/api"
-	"pansou/config"
-	"pansou/plugin"
-	"pansou/service"
-	"pansou/util"
-	"pansou/util/cache"
+	"github.com/dolfly/pansou/api"
+	"github.com/dolfly/pansou/config"
+	"github.com/dolfly/pansou/plugin"
+	"github.com/dolfly/pansou/service"
+	"github.com/dolfly/pansou/util"
+	"github.com/dolfly/pansou/util/cache"
 
 	// 以下是插件的空导入，用于触发各插件的init函数，实现自动注册
 	// 添加新插件时，只需在此处添加对应的导入语句即可
-	_ "pansou/plugin/duoduo"
-	_ "pansou/plugin/fox4k"
-	_ "pansou/plugin/hdr4k"
-	_ "pansou/plugin/huban"
-	_ "pansou/plugin/hunhepan"
-	_ "pansou/plugin/jikepan"
-	_ "pansou/plugin/labi"
-	_ "pansou/plugin/muou"
-	_ "pansou/plugin/ouge"
-	_ "pansou/plugin/pan666"
-	_ "pansou/plugin/pansearch"
-	_ "pansou/plugin/panta"
-	_ "pansou/plugin/panyq"
-	_ "pansou/plugin/qupansou"
-	_ "pansou/plugin/shandian"
-	_ "pansou/plugin/susu"
-	_ "pansou/plugin/wanou"
-	_ "pansou/plugin/xuexizhinan"
-	_ "pansou/plugin/zhizhen"
-	_ "pansou/plugin/thepiratebay"
+	_ "github.com/dolfly/pansou/plugin/duoduo"
+	_ "github.com/dolfly/pansou/plugin/fox4k"
+	_ "github.com/dolfly/pansou/plugin/hdr4k"
+	_ "github.com/dolfly/pansou/plugin/huban"
+	_ "github.com/dolfly/pansou/plugin/hunhepan"
+	_ "github.com/dolfly/pansou/plugin/jikepan"
+	_ "github.com/dolfly/pansou/plugin/labi"
+	_ "github.com/dolfly/pansou/plugin/muou"
+	_ "github.com/dolfly/pansou/plugin/ouge"
+	_ "github.com/dolfly/pansou/plugin/pan666"
+	_ "github.com/dolfly/pansou/plugin/pansearch"
+	_ "github.com/dolfly/pansou/plugin/panta"
+	_ "github.com/dolfly/pansou/plugin/panyq"
+	_ "github.com/dolfly/pansou/plugin/qupansou"
+	_ "github.com/dolfly/pansou/plugin/shandian"
+	_ "github.com/dolfly/pansou/plugin/susu"
+	_ "github.com/dolfly/pansou/plugin/thepiratebay"
+	_ "github.com/dolfly/pansou/plugin/wanou"
+	_ "github.com/dolfly/pansou/plugin/xuexizhinan"
+	_ "github.com/dolfly/pansou/plugin/zhizhen"
 )
 
 // 全局缓存写入管理器
@@ -159,16 +159,16 @@ func startServer() {
 
 	// 🔥 优先保存缓存数据到磁盘（数据安全第一）
 	fmt.Println("💾 正在保存所有缓存数据...")
-	
+
 	// 增加关闭超时时间，确保数据有足够时间保存
 	shutdownTimeout := 10 * time.Second
-	
+
 	if globalCacheWriteManager != nil {
 		if err := globalCacheWriteManager.Shutdown(shutdownTimeout); err != nil {
 			log.Printf("❌ 缓存数据保存失败: %v", err)
 		}
 	}
-	
+
 	// 额外确保内存缓存也被保存（双重保障）
 	if mainCache := service.GetEnhancedTwoLevelCache(); mainCache != nil {
 		fmt.Println("💾 正在强制同步内存缓存到磁盘...")
